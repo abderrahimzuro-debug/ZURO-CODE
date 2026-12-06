@@ -7,35 +7,18 @@ import { GroqRestAdapter } from './exp06-provider-adapters/groq-adapter.ts';
 /**
  * Unmocked Live BYOK Cloud Provider Probes (REQUIRES EPHEMERAL SESSION API KEYS).
  *
+ * Covers:
+ * - PROBE-04 -> EXP-06 (ARCH-004, PROV-001): Live Google Gemini API real-account completion & usageMetadata
+ * - PROBE-05 -> EXP-06 (ARCH-004, PROV-001): Live Groq Cloud API real-account completion & x-ratelimit-* headers
+ * - PROBE-06 -> EXP-06 (ARCH-004): Direct outbound HTTPS reachability to Gemini & Groq endpoints
+ *
  * Security rules:
  * - Supply GEMINI_API_KEY and GROQ_API_KEY only as ephemeral terminal session variables.
  * - Never commit keys to .env, Git, logs, or screenshots.
  * - This test suite never prints or writes raw secret values.
  */
 describe('Phase 0 Live Cloud Provider Probes (Requires Outbound HTTPS & Ephemeral BYOK Keys)', () => {
-  it('LIVE-API-01 (EXP-06 Network Egress): Direct HTTPS reachability to Gemini & Groq API hosts', async () => {
-    const endpoints = ['https://generativelanguage.googleapis.com', 'https://api.groq.com'];
-    const failures: string[] = [];
-
-    for (const url of endpoints) {
-      try {
-        const res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(4000) });
-        if (!res.status) {
-          failures.push(`${url}: empty HTTP status`);
-        }
-      } catch (err) {
-        failures.push(`${url}: ${err instanceof Error ? err.message : String(err)}`);
-      }
-    }
-
-    assert.equal(
-      failures.length,
-      0,
-      `Outbound HTTPS egress blocked or unreachable: ${failures.join(' ; ')}`
-    );
-  });
-
-  it('LIVE-API-02 (EXP-06 Gemini): Real BYOK completion, modelVersion echo, and usageMetadata verification', async () => {
+  it('PROBE-04 [EXP-06 | ARCH-004, PROV-001]: Live Google Gemini API real-account completion & quota check', async () => {
     const rawKey = (process.env.GEMINI_API_KEY ?? '').trim();
     assert.ok(
       rawKey.length > 0,
@@ -68,7 +51,7 @@ describe('Phase 0 Live Cloud Provider Probes (Requires Outbound HTTPS & Ephemera
     assert.ok((res.usage.inputTokens ?? 0) > 0, 'Expected positive promptTokenCount from Gemini.');
   });
 
-  it('LIVE-API-03 (EXP-06 Groq): Real BYOK completion, ratelimit headers, and usage verification', async () => {
+  it('PROBE-05 [EXP-06 | ARCH-004, PROV-001]: Live Groq Cloud API real-account completion & ratelimit-header check', async () => {
     const rawKey = (process.env.GROQ_API_KEY ?? '').trim();
     assert.ok(
       rawKey.length > 0,
@@ -99,5 +82,27 @@ describe('Phase 0 Live Cloud Provider Probes (Requires Outbound HTTPS & Ephemera
     assert.ok(res.text.trim().length > 0, 'Groq returned empty completion text.');
     assert.equal(res.usage.usageSource, 'provider_reported');
     assert.ok((res.usage.inputTokens ?? 0) > 0, 'Expected positive prompt_tokens from Groq.');
+  });
+
+  it('PROBE-06 [EXP-06 | ARCH-004]: Direct HTTPS reachability to Gemini & Groq endpoints from current host', async () => {
+    const endpoints = ['https://generativelanguage.googleapis.com', 'https://api.groq.com'];
+    const failures: string[] = [];
+
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(4000) });
+        if (!res.status) {
+          failures.push(`${url}: empty HTTP status`);
+        }
+      } catch (err) {
+        failures.push(`${url}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    assert.equal(
+      failures.length,
+      0,
+      `Outbound HTTPS egress blocked or unreachable: ${failures.join(' ; ')}`
+    );
   });
 });
