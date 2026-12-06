@@ -13,14 +13,19 @@ import { LocalGitWorkflowController } from './exp07-git-workflows/git-workflow.t
 /**
  * Unmocked Offline Windows Host Validation Probes (NO API KEYS REQUIRED).
  *
- * On Linux containers these probes execute without mocks and FAIL because win32 OS,
- * Rust/Cargo, WebView2, NTFS junctions (mklink /J), Windows Credential Manager (cmdkey.exe),
- * %LOCALAPPDATA%, and Git for Windows are absent.
+ * Covers:
+ * - PROBE-01 -> EXP-01 & EXP-08 (ARCH-001, ARCH-006): Windows win32 OS, Rust/Cargo, WebView2 Evergreen
+ * - PROBE-02 -> EXP-02 (SEC-001): Native Windows NTFS directory junction (mklink /J) & symlink confinement
+ * - PROBE-03 -> EXP-03 (SEC-001, REPO-004): Windows Credential Manager (cmdkey.exe) write/list/delete lifecycle
+ * - PROBE-07 -> EXP-04 (ARCH-002, DATA-001): Windows %LOCALAPPDATA% NTFS SQLite WAL & handle-lock restore
+ * - PROBE-08 -> EXP-07 (GIT-001): Git for Windows CRLF (core.autocrlf=true) & longpaths (>260 chars) workflow
  *
- * On a properly configured Windows 10/11 host, all 5 offline probes execute real OS checks.
+ * On Linux containers these probes execute without mocks and FAIL because win32 OS,
+ * Rust/Cargo, WebView2, NTFS junctions, Windows Credential Manager, %LOCALAPPDATA%,
+ * and Git for Windows are unavailable.
  */
 describe('Phase 0 Offline Windows Host Probes (No API Keys Required)', () => {
-  it('WIN-OFFLINE-01 (EXP-01 & EXP-08): Windows win32 host, Rust/Cargo toolchain, and Edge WebView2 runtime', () => {
+  it('PROBE-01 [EXP-01, EXP-08 | ARCH-001, ARCH-006]: Windows win32 host, Rust/Cargo toolchain, and Edge WebView2 runtime', () => {
     const probe = probeDesktopHostEnvironment();
     assert.equal(
       probe.readyForWindowsTauriBuild,
@@ -28,7 +33,6 @@ describe('Phase 0 Offline Windows Host Probes (No API Keys Required)', () => {
       `Host missing Windows/Tauri prerequisites: ${probe.missingRequirements.join(' | ')}`
     );
 
-    // Query WebView2 Evergreen installation registry keys on Windows (HKLM WOW6432Node or HKCU)
     const regChecks = [
       'HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}',
       'HKCU\\Software\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
@@ -51,7 +55,7 @@ describe('Phase 0 Offline Windows Host Probes (No API Keys Required)', () => {
     assert.ok(webviewVersion.length > 0, 'Edge WebView2 Evergreen runtime registry entry (pv) not found.');
   });
 
-  it('WIN-OFFLINE-02 (EXP-02): Native Windows NTFS directory junction (mklink /J) escape blocking', () => {
+  it('PROBE-02 [EXP-02 | SEC-001]: Native Windows NTFS directory junction (mklink /J) escape blocking', () => {
     assert.equal(
       process.platform,
       'win32',
@@ -67,7 +71,6 @@ describe('Phase 0 Offline Windows Host Probes (No API Keys Required)', () => {
       writeFileSync(path.join(outsideDir, 'secret.txt'), 'OUTSIDE_DATA', 'utf8');
 
       const junctionPath = path.join(wsDir, 'junction-escape');
-      // mklink /J creates an NTFS mount-point junction without requiring elevation or Developer Mode
       execFileSync('cmd.exe', ['/d', '/s', '/c', `mklink /J "${junctionPath}" "${outsideDir}"`], {
         stdio: ['ignore', 'pipe', 'pipe']
       });
@@ -92,7 +95,7 @@ describe('Phase 0 Offline Windows Host Probes (No API Keys Required)', () => {
     }
   });
 
-  it('WIN-OFFLINE-03 (EXP-03): Windows Credential Manager write, list, and delete lifecycle via cmdkey.exe', () => {
+  it('PROBE-03 [EXP-03 | SEC-001, REPO-004]: Windows Credential Manager write, list, and delete lifecycle via cmdkey.exe', () => {
     assert.equal(
       process.platform,
       'win32',
@@ -114,7 +117,6 @@ describe('Phase 0 Offline Windows Host Probes (No API Keys Required)', () => {
         stdio: ['ignore', 'pipe', 'pipe']
       });
       assert.ok(listOut.includes(targetName), 'Target entry was not persisted in Windows Credential Manager.');
-      // cmdkey /list never prints the raw password
       assert.equal(listOut.includes(ephemeralSecret), false, 'cmdkey /list unexpectedly exposed raw secret.');
     } finally {
       try {
@@ -125,7 +127,7 @@ describe('Phase 0 Offline Windows Host Probes (No API Keys Required)', () => {
     }
   });
 
-  it('WIN-OFFLINE-04 (EXP-04): SQLite WAL persistence, VACUUM INTO backup, and NTFS handle-lock restore in %LOCALAPPDATA%', () => {
+  it('PROBE-07 [EXP-04 | ARCH-002, DATA-001]: SQLite WAL persistence, VACUUM INTO backup, and NTFS handle-lock restore in %LOCALAPPDATA%', () => {
     assert.equal(
       process.platform,
       'win32',
@@ -160,7 +162,7 @@ describe('Phase 0 Offline Windows Host Probes (No API Keys Required)', () => {
     }
   });
 
-  it('WIN-OFFLINE-05 (EXP-07): Git for Windows CRLF (core.autocrlf=true) and longpaths (>260 chars) workflow', () => {
+  it('PROBE-08 [EXP-07 | GIT-001]: Git for Windows CRLF (core.autocrlf=true) and longpaths (>260 chars) workflow', () => {
     assert.equal(
       process.platform,
       'win32',
