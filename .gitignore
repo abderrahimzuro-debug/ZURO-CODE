@@ -1,0 +1,52 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Private/local application data
+.zuro/
+.zuro-code/
+.local-data/
+.conversations/
+.private/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# JavaScript / TypeScript
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+.turbo/
+
+# Rust / Tauri
+target/
+**/target/
+src-tauri/gen/
+*.rs.bk
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Editors / operating systems / temporary files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+*.swp
