@@ -1,0 +1,22 @@
+{
+  "name": "zuro-code-phase0-experiments",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Isolated Phase 0 Proofs of Concept for Zuro Code. Not production application code.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "test:portable": "node --test exp01-desktop-shell/exp01-desktop-shell.test.ts exp02-workspace-boundaries/exp02-workspace-boundaries.test.ts exp03-secret-protection/exp03-secret-protection.test.ts exp04-sqlite-persistence/exp04-sqlite-persistence.test.ts exp05-provider-contracts/exp05-provider-contracts.test.ts exp06-provider-adapters/exp06-provider-adapters.test.ts exp07-git-workflows/exp07-git-workflows.test.ts exp08-editor-comparison/exp08-editor-comparison.test.ts",
+    "test:windows-offline": "node --test windows-offline-probes.test.ts",
+    "test:live-providers": "node --test live-provider-probes.test.ts",
+    "test:host-probes": "node --test windows-offline-probes.test.ts live-provider-probes.test.ts",
+    "test": "npm run typecheck && npm run test:portable"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "typescript": "5.8.3"
+  }
+}
