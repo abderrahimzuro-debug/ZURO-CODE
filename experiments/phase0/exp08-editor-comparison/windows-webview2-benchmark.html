@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zuro Code Phase 0 — EXP-08 Windows WebView2 Editor Benchmark Harness</title>
+    <style>
+      :root {
+        color-scheme: dark light;
+        --bg: #0f1117;
+        --surface: #161922;
+        --border: #2a2f3d;
+        --text: #e6e9f0;
+        --muted: #9aa3b5;
+        --accent: #3b82f6;
+        font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-block-end: 16px;
+      }
+      button {
+        padding: 8px 14px;
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+        font: inherit;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      pre {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 16px;
+        overflow-x: auto;
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 13px;
+        direction: ltr;
+        text-align: left;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 13px;
+        margin-block-end: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Zuro Code EXP-08 — Windows WebView2 Editor Benchmark Harness</h1>
+    <p class="note">
+      Phase 0 isolated benchmark harness. Run inside Windows 10/11 WebView2 (Tauri 2 prototype host) with local
+      Monaco and CodeMirror 6 bundles attached to <code>window.__zuroEditorCandidate</code> to record cold mount,
+      10k/50k line load, p95 frame latency, and memory delta JSON for <code>evaluateWindowsEditorComparison()</code>.
+    </p>
+    <div class="bar">
+      <button id="btn-probe" type="button">1. Probe Host &amp; WebView2 Runtime</button>
+      <button id="btn-dir" type="button">Toggle UI Direction (LTR / RTL)</button>
+      <button id="btn-corpus" type="button">2. Measure Corpus &amp; Frame P95 Baseline</button>
+    </div>
+    <pre id="output">Ready. Click "1. Probe Host &amp; WebView2 Runtime" on Windows WebView2.</pre>
+
+    <script>
+      const output = document.getElementById('output');
+
+      function generateCorpus(lineCount) {
+        const lines = [];
+        for (let i = 1; i <= lineCount; i++) {
+          if (i % 5 === 0) {
+            lines.push(`// السطر ${i}: التحقق من اتجاه النص العربي (RTL) داخل محرر الأكواد`);
+          } else {
+            lines.push(`export const metricValue_${i}: number = ${i} * 2;`);
+          }
+        }
+        return lines.join('\n');
+      }
+
+      document.getElementById('btn-dir').addEventListener('click', () => {
+        const html = document.documentElement;
+        const nextDir = html.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl';
+        html.setAttribute('dir', nextDir);
+        html.setAttribute('lang', nextDir === 'rtl' ? 'ar' : 'en');
+      });
+
+      document.getElementById('btn-probe').addEventListener('click', () => {
+        const ua = navigator.userAgent;
+        const isWin = /Windows/i.test(ua);
+        const isWebView2OrEdge = /Edg\//i.test(ua);
+        const mem = performance && 'memory' in performance ? performance.memory : null;
+        output.textContent = JSON.stringify(
+          {
+            timestampIso: new Date().toISOString(),
+            userAgent: ua,
+            detectedWindowsHost: isWin,
+            detectedEdgeChromiumOrWebView2: isWebView2OrEdge,
+            jsHeapUsedMb: mem ? +(mem.usedJSHeapSize / (1024 * 1024)).toFixed(2) : null,
+            attachedEditorAdapter: Boolean(window.__zuroEditorCandidate),
+            verdictEligibility:
+              isWin && isWebView2OrEdge
+                ? 'ELIGIBLE_WINDOWS_WEBVIEW2_HOST'
+                : 'NOT_WINDOWS_WEBVIEW2_MARK_PENDING'
+          },
+          null,
+          2
+        );
+      });
+
+      document.getElementById('btn-corpus').addEventListener('click', async () => {
+        const t0 = performance.now();
+        const c10k = generateCorpus(10000);
+        const t10k = performance.now() - t0;
+
+        const t1 = performance.now();
+        const c50k = generateCorpus(50000);
+        const t50k = performance.now() - t1;
+
+        const frameDeltas = [];
+        let prev = performance.now();
+        for (let i = 0; i < 30; i++) {
+          await new Promise((r) => requestAnimationFrame(r));
+          const now = performance.now();
+          frameDeltas.push(+(now - prev).toFixed(2));
+          prev = now;
+        }
+        frameDeltas.sort((a, b) => a - b);
+        const p95 = frameDeltas[Math.floor(frameDeltas.length * 0.95)];
+
+        output.textContent = JSON.stringify(
+          {
+            corpus10kBytes: c10k.length,
+            corpus10kGenerateMs: +t10k.toFixed(2),
+            corpus50kBytes: c50k.length,
+            corpus50kGenerateMs: +t50k.toFixed(2),
+            idleRafFrameP95Ms: p95,
+            note: 'Mount window.__zuroEditorCandidate ({ mount, setValue, dispose }) in the Windows Tauri prototype to record full editor metrics.'
+          },
+          null,
+          2
+        );
+      });
+    </script>
+  </body>
+</html>
