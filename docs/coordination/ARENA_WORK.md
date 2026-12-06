@@ -1,13 +1,13 @@
 # Arena Agent work log
 
-**Status:** `COMPLETED_PHASE_1A_AWAITING_REVIEW` — Phase 0 checkpoint (`79b5d4d62d02e29a9ffd221274b65ae1f1b53b77`, Draft PR #4) preserved; Phase 1A locally runnable AI coding agent MVP implemented, tested, and awaiting owner review (`PENDING` live BYOK test & Phase 1B Windows hardening)  
+**Status:** No task reserved.  
 **Last updated:** 2026-12-06
 
 | Field | Value |
 |---|---|
-| Task | Preserve Phase 0 checkpoint (`79b5d4d62d02e29a9ffd221274b65ae1f1b53b77`) and implement owner-authorized Phase 1A locally runnable AI coding agent MVP (`@zuro-code/core`, `@zuro-code/application-services`, `@zuro-code/desktop`) while deferring Windows/Tauri release hardening to Phase 1B. |
-| Branch / base commit | `arena/db8c79b5-zuro-code` (Arena platform fixes session branch name to `arena/db8c79b5-zuro-code` and forbids creating/switching branches inside the session; Phase 0 checkpoint remains an immutable ancestor commit `79b5d4d62d02e29a9ffd221274b65ae1f1b53b77` so `arena/phase1a-working-mvp` can be branched cleanly by owner; strictly disjoint from PR #1 and PR #2 protected files) |
-| Files reserved | `package.json`, `package-lock.json`, `tsconfig.base.json`, `vitest.config.ts`, `packages/core/**`, `packages/application-services/**`, `apps/desktop/**`, `docs/PHASE1A_MVP_GUIDE.md`, `docs/STATUS.md`, `docs/DECISION_LOG.md`, `docs/coordination/ARENA_WORK.md`. Protected PR #1/#2 files (`AGENTS.md`, `GEMINI.md`, `README.md`, `.agents/*`, `docs/blueprint/GOOGLE_AI_STUDIO_UI_PROMPT.md`, `docs/prompts/ARENA_UI_START_PROMPT.md`, `docs/coordination/GOOGLE_AI_STUDIO_WORK.md`) and `experiments/phase0/**` remain untouched. |
-| Acceptance criteria | Empty first-run state (`0` projects/files/conversations/providers); real folder open/create/read/write/edit/delete/search; ephemeral process-memory BYOK Gemini & Groq adapters (`NOT_CONFIGURED`, `VALIDATING`, `CONNECTED`, `ERROR`, `UNAVAILABLE`); multi-turn structured tool agent loop + unified diff approvals + guarded command execution; Dark/Light/System theme + English `LTR` / Arabic `RTL`; strict `tsc`, `vitest`, `vite build`, and restart verification `PASS`. |
-| Result | `npm run typecheck`: `PASS` (`0` errors across all 3 packages). `npm test` (`vitest run`): `PASS` (`3` suites, `10/10` tests). `npm run build` (`vite build`): `PASS` (`dist/` built cleanly). `npm run test:phase0`: `PASS` (`8` suites, `32/32` portable Phase 0 tests preserved). Real production server launch + filesystem create/modify + restart check: `PASS`. |
-| Blockers | Live BYOK provider verification (`Steps 5–7` against real cloud APIs) is `PENDING` user-supplied Gemini/Groq key on an unrestricted host (Arena sandbox firewall blocks external AI endpoints). Phase 1B native Windows/Tauri 2/WebView2/CredMan/NTFS/Git-for-Windows hardening remains `PENDING` (`ARCH-001`..`ARCH-006` remain `Proposed`). |
+| Task | None |
+| Branch / base commit | None |
+| Files reserved | None |
+| Acceptance criteria | Not assigned |
+| Result | Repository bootstrap completed; no application implementation |
+| Blockers | Awaiting a scoped task |
